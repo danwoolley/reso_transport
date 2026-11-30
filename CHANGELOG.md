@@ -1,5 +1,14 @@
 # Reso Transport Changelog
 
+## 2.4.1
+
+* `ResoTransport::AccessDenied` from a failed token request now carries that request (before, it
+  was always empty). `client_secret` and `password` in its body show as `[FILTERED]`, since
+  errors often end up in logs.
+* Internal refactors that clear every RuboCop offense the old todo file allowed, with no change in
+  behavior. New offenses now fail CI.
+* The gemspec credits Dan Woolley as author of this fork.
+
 ## 2.4.0
 
 * `Resource#find(key, select:, expand:)` fetches one record by its key; `nil` if there is none.
