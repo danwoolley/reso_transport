@@ -93,6 +93,24 @@ If the connection requires requesting a new token periodically, it's easy to pro
 
 This will pre-fetch a token from the provided endpoint when the current token is either non-existent or has expired.
 
+**Keeping the token between processes**
+
+Each new process signs in again by default. To reuse a token until it expires, give the client somewhere to keep it:
+
+```ruby
+  @client = ResoTransport::Client.new({
+    endpoint: ENDPOINT_URL,
+    token_store: "/private/path/#{@mls.name}-token.json",
+    authentication: { ... }
+  })
+```
+
+The file holds a live access token, so it's created readable only by its owner; keep it out of your repo and anywhere shared. If the server rejects a stored token, it's thrown away and a new one is fetched. Instead of a path you can pass any object with `read` (returns a `ResoTransport::Authentication::Access` or `nil`), `write(access)` and `clear`. Use `Access#to_h` and `Access.from_h` to serialize it.
+
+### Connections
+
+Requests reuse one open connection to the server (via `faraday-net_http_persistent`), so only the first request pays for the TCP and TLS handshakes. To use a different Faraday adapter, pass `adapter:`, e.g. `adapter: :net_http`.
+
 The `use_replication_endpoint` flag will append `/replication` to all resource queries if set to `true`. This is required by some data sources to query resources beyond 10,000 records.
 
 When using this feature, you can retrieve the next link by accessing `next_link` after gettings results:

@@ -2,6 +2,8 @@ require 'rexml/document'
 require 'rexml/streamlistener'
 require 'logger'
 require 'faraday'
+require 'faraday/net_http_persistent'
+require 'pathname'
 require 'json'
 require 'time'
 
