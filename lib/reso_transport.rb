@@ -43,6 +43,11 @@ module ResoTransport
     yield(configuration)
   end
 
+  # An OData string literal: in quotes, with any quote inside it doubled
+  def self.quote(value)
+    "'#{value.to_s.gsub("'", "''")}'"
+  end
+
   def self.split_schema_and_class_name(text)
     text.to_s.partition(/(\w+)$/).first(2).map { |s| s.sub(/\.$/, '') }
   end

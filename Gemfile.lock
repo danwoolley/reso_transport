@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    reso_transport (2.2.0)
+    reso_transport (2.3.0)
       faraday (~> 2)
       faraday-net_http_persistent (~> 2)
       rexml

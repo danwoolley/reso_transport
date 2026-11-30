@@ -19,7 +19,7 @@ module ResoTransport
     end
 
     def encode_value(value)
-      "'#{mapping.invert.fetch(value, value)}'"
+      ResoTransport.quote(mapping.invert.fetch(value, value))
     end
 
     def mapping

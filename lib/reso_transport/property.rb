@@ -41,7 +41,7 @@ module ResoTransport
     def encode_value(value)
       case data_type
       when "Edm.String"
-        "'#{value}'"
+        ResoTransport.quote(value)
       when "Edm.DateTimeOffset"
         if value.respond_to?(:to_datetime)
           value.to_datetime.strftime(ODATA_TIME_FORMAT)
@@ -67,7 +67,7 @@ module ResoTransport
         [self.data_type, false]
       end
 
-      if enum = parser.enumerations.detect {|e| e.name == type_name }
+      if enum = parser.enumeration(type_name)
         self.multi = is_collection || enum.is_flags
         self.enum = enum
       end
@@ -87,11 +87,24 @@ module ResoTransport
 
     end
 
+    # The XML attributes of the property are readable as methods, as written
+    # (`MaxLength`) or in snake case (`max_length`)
     def method_missing(name, *args, &block)
-      self.attrs[name] || self.attrs[camelize(name)] || super
+      key = attr_key(name)
+      key ? attrs[key] : super
+    end
+
+    def respond_to_missing?(name, include_private = false)
+      !attr_key(name).nil? || super
     end
 
     private
+
+    def attr_key(name)
+      return nil unless attrs.is_a?(Hash)
+
+      [name.to_s, camelize(name)].find { |key| attrs.key?(key) }
+    end
 
     def camelize(name)
       name.to_s.split("_").map(&:capitalize).join

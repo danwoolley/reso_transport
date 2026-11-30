@@ -9,7 +9,7 @@ module ResoTransport
     end
 
     def property(name)
-      properties.detect { |p| p.name == name }
+      entity_type&.property_map&.[](name)
     end
 
     def properties

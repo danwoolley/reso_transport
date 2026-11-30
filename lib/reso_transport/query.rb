@@ -67,9 +67,10 @@ module ResoTransport
       self
     end
 
+    # How many records match. Asks for one record and the total, without
+    # changing this query, so it can still be used to fetch results.
     def count
-      limit(1).include_count
-      parsed = handle_response response
+      parsed = handle_response response(compile_params.merge('$top' => 1, '$count' => true))
       parsed.fetch('@odata.count', 0)
     end
 
@@ -90,8 +91,8 @@ module ResoTransport
       @next_link = link
     end
 
-    def response
-      use_next_link? ? resource.get_next_link_results(next_link) : resource.get(compile_params)
+    def response(params = compile_params)
+      use_next_link? ? resource.get_next_link_results(next_link) : resource.get(params)
     rescue Faraday::ConnectionFailed
       raise NoResponse.new(resource.request, nil, resource)
     end

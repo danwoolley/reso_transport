@@ -6,7 +6,7 @@ module ResoTransport
         @json = JSON.parse data
       rescue JSON::ParserError => e
         @json = {}
-        puts e.message
+        ResoTransport.configuration.logger&.warn("ResoTransport: unreadable DataSystem response: #{e.message}")
       end
       self
     end

@@ -23,7 +23,7 @@ module ResoTransport
         @connection ||= Faraday.new(@endpoint, request: request_options || {}) do |faraday|
           faraday.request :url_encoded
           faraday.request :authorization, :basic, client_id, client_secret
-          faraday.response :logger, ResoTransport.configuration.logger if ResoTransport.configuration.logger
+          Client.log_to(faraday, ResoTransport.configuration.logger)
           faraday.adapter Faraday.default_adapter
         end
       end
