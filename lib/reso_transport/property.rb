@@ -19,20 +19,9 @@ module ResoTransport
 
     def parse_value(value)
       case data_type
-      when 'Edm.DateTimeOffset'
-        begin
-          DateTime.parse(value)
-        rescue StandardError
-          nil
-        end
-      when 'Edm.Date'
-        begin
-          Date.parse(value)
-        rescue StandardError
-          nil
-        end
-      else
-        value
+      when 'Edm.DateTimeOffset' then parse_or_nil(DateTime, value)
+      when 'Edm.Date' then parse_or_nil(Date, value)
+      else value
       end
     end
 
@@ -65,32 +54,13 @@ module ResoTransport
     end
 
     def finalize_type(parser)
-      type_name, is_collection = case data_type
-                                 when /^Collection\((.*)\)$/
-                                   [::Regexp.last_match(1), true]
-                                 when /^Edm\.(.*)$/
-                                   [::Regexp.last_match(1), false]
-                                 else
-                                   [data_type, false]
-                                 end
-
-      if (enum = parser.enumeration(type_name))
-        self.multi = is_collection || enum.is_flags
-        self.enum = enum
-      end
+      type_name, is_collection = split_type_name
+      finalize_enum(parser, type_name, is_collection)
 
       schema_name, collection_name = ResoTransport.split_schema_and_class_name(type_name)
       return unless (schema = parser.schemas.detect { |e| e.namespace == schema_name })
 
-      if (complex_type = schema.complex_types.detect { |c| c.name == collection_name })
-        self.multi = is_collection
-        self.complex_type = complex_type
-      end
-
-      return unless (entity_type = schema.entity_types.detect { |et| et.name == collection_name })
-
-      self.multi = is_collection
-      self.entity_type = entity_type
+      finalize_schema_types(schema, collection_name, is_collection)
     end
 
     # The XML attributes of the property are readable as methods, as written
@@ -105,6 +75,40 @@ module ResoTransport
     end
 
     private
+
+    def parse_or_nil(klass, value)
+      klass.parse(value)
+    rescue StandardError
+      nil
+    end
+
+    # The type name without Collection(...) or Edm., and whether it was a collection
+    def split_type_name
+      case data_type
+      when /^Collection\((.*)\)$/ then [::Regexp.last_match(1), true]
+      when /^Edm\.(.*)$/ then [::Regexp.last_match(1), false]
+      else [data_type, false]
+      end
+    end
+
+    def finalize_enum(parser, type_name, is_collection)
+      return unless (enum = parser.enumeration(type_name))
+
+      self.multi = is_collection || enum.is_flags
+      self.enum = enum
+    end
+
+    def finalize_schema_types(schema, collection_name, is_collection)
+      if (complex_type = schema.complex_types.detect { |c| c.name == collection_name })
+        self.multi = is_collection
+        self.complex_type = complex_type
+      end
+
+      return unless (entity_type = schema.entity_types.detect { |et| et.name == collection_name })
+
+      self.multi = is_collection
+      self.entity_type = entity_type
+    end
 
     def attr_key(name)
       return nil unless attrs.is_a?(Hash)
