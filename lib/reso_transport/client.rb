@@ -1,5 +1,9 @@
 module ResoTransport
   class Client
+    # Keeps the connection to the server open between requests, so only the
+    # first request pays for the TCP and TLS handshakes.
+    DEFAULT_ADAPTER = :net_http_persistent
+
     attr_reader :connection, :uid, :vendor, :endpoint, :authentication, :md_file, :md_cache, :ds_file, :ds_cache, :use_replication_endpoint
 
     def initialize(options)
@@ -13,6 +17,8 @@ module ResoTransport
       @ds_file                  = options.fetch(:ds_file, nil)
       @md_cache                 = options.fetch(:md_cache, ResoTransport::MetadataCache)
       @ds_cache                 = options.fetch(:ds_cache, ResoTransport::MetadataCache)
+      @adapter                  = Array(options.fetch(:adapter, DEFAULT_ADAPTER))
+      use_token_store(options.fetch(:token_store, nil))
       @connection               = establish_connection(@endpoint)
     end
 
@@ -21,7 +27,7 @@ module ResoTransport
         faraday.request  :url_encoded
         faraday.response :logger, @logger || ResoTransport.configuration.logger
         faraday.use Authentication::Middleware, @authentication
-        faraday.adapter Faraday.default_adapter
+        faraday.adapter(*@adapter)
       end
     end
 
@@ -59,6 +65,16 @@ module ResoTransport
     end
 
     private
+
+    # A fetched token can be kept between processes: pass `token_store:` a file
+    # path, or any object with read / write(access) / clear. Static tokens
+    # have nothing to fetch, so they ignore it.
+    def use_token_store(store)
+      return if store.nil? || !@authentication.is_a?(Authentication::FetchTokenAuth)
+
+      store = Authentication::FileTokenStore.new(store) if store.is_a?(String) || store.is_a?(Pathname)
+      @authentication.token_store = store
+    end
 
     def ensure_valid_auth_strategy(options)
       case options
