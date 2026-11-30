@@ -51,6 +51,8 @@ Or you can set a logger for each specific instance of a client which can be usef
 @client = ResoTransport::Client.new(config.merge(logger: Logger.new("logfile")))
 ```
 
+Without a logger nothing is logged. The `Authorization` header is never written to the log.
+
 
 ### Getting Connected
 

@@ -36,11 +36,21 @@ module ResoTransport
     def establish_connection(url)
       Faraday.new(url, connection_options) do |faraday|
         faraday.request  :url_encoded
-        faraday.response :logger, @logger || ResoTransport.configuration.logger
+        Client.log_to(faraday, @logger || ResoTransport.configuration.logger)
         # Outside the authentication, so a retried request is signed afresh
         faraday.use Retry, @retry_options
         faraday.use Authentication::Middleware, @authentication
         faraday.adapter(*@adapter)
+      end
+    end
+
+    # Log requests and responses when there's a logger to log to. Credentials
+    # in the Authorization header are never written to it.
+    def self.log_to(faraday, logger)
+      return unless logger
+
+      faraday.response :logger, logger do |log|
+        log.filter(/(Authorization: )"[^"]*"/i, '\1"[FILTERED]"')
       end
     end
 

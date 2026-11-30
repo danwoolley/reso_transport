@@ -1,5 +1,20 @@
 # Reso Transport Changelog
 
+## 2.3.0
+
+* Fix the metadata parser adding every field declared after a `ComplexType` to that complex type
+  as well, and fields of a `ComplexType` to the entity type before it.
+* Single quotes in string and enum filter values are doubled, so `eq(City: "O'Brien")` works.
+* `Query#count` no longer changes the query, so the same query can still fetch results.
+* Requests are logged only when a logger is given (before, they went to stdout by default), and
+  the `Authorization` header is never written to the log. That header was logged for token
+  requests, where it holds the client ID and secret.
+* A metadata tag or DataSystem response that can't be read is reported to the logger, not
+  printed to stdout.
+* `Property#MaxLength`-style attribute access works (only `max_length` did), and
+  `respond_to?` agrees.
+* Field and enum lookups use hashes, which matters on feeds with thousands of fields or enums.
+
 ## 2.2.0
 
 * Requests the server answers with 429, 502, 503 or 504 are sent again, up to 3 times, waiting
