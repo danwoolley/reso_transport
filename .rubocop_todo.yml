@@ -9,12 +9,10 @@
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
-    - 'lib/reso_transport/authentication/fetch_token_auth.rb'
     - 'lib/reso_transport/client.rb'
     - 'lib/reso_transport/metadata_parser.rb'
     - 'lib/reso_transport/property.rb'
     - 'lib/reso_transport/resource.rb'
-    - 'lib/reso_transport/retry.rb'
 
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
 Metrics/CyclomaticComplexity:

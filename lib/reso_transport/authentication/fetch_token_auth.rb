@@ -34,15 +34,11 @@ module ResoTransport
 
         # Some token servers (e.g. AWS Cognito behind a proxy) report failures
         # with HTTP 200 and an OAuth error body, so check the body too.
-        if !response.success? || json['error'] || !json['access_token']
+        if token_failed?(response, json)
           raise AccessDenied.new(request, response, 'token', reason: token_error_reason(response, json))
         end
 
-        Access.new({
-          access_token: json.fetch('access_token'),
-          expires_in: json.fetch('expires_in', 1 << (((1.size * 8) - 2) - 1)),
-          token_type: json.fetch('token_type', 'Bearer')
-        })
+        access_from(json)
       end
 
       def request
@@ -52,6 +48,18 @@ module ResoTransport
       end
 
       private
+
+      def token_failed?(response, json)
+        !response.success? || json['error'] || !json['access_token']
+      end
+
+      def access_from(json)
+        Access.new({
+          access_token: json.fetch('access_token'),
+          expires_in: json.fetch('expires_in', 1 << (((1.size * 8) - 2) - 1)),
+          token_type: json.fetch('token_type', 'Bearer')
+        })
+      end
 
       def parse_token_response(body)
         json = JSON.parse(body.to_s)
