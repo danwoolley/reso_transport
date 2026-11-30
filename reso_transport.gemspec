@@ -5,8 +5,8 @@ require 'reso_transport/version'
 Gem::Specification.new do |spec|
   spec.name          = 'reso_transport'
   spec.version       = ResoTransport::VERSION
-  spec.authors       = ['Jon Druse']
-  spec.email         = ['jon@wrstudios.com']
+  spec.authors       = ['Dan Woolley', 'Jon Druse']
+  spec.email         = ['danwoolley@gmail.com', 'jon@wrstudios.com']
 
   spec.summary       = 'A utility for consuming RESO Web API connections'
   spec.description   = 'Supports Trestle, Spark, Bridge Interactive, MLS Grid'
