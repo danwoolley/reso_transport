@@ -9,7 +9,7 @@ module ResoTransport
     end
 
     def property(name)
-      properties.detect { |p| p.name == name }
+      entity_type&.property_map&.[](name)
     end
 
     def properties
@@ -34,6 +34,46 @@ module ResoTransport
 
     def parse(results)
       results.map { |r| entity_type.parse(r) }
+    end
+
+    def primary_key
+      entity_type&.primary_key
+    end
+
+    # One record by its key, parsed like query results, or nil when there is
+    # none. Options: select: and expand:, each a name or a list of names.
+    #
+    # With default filters on the client, the record must match them too: a
+    # lookup by key can't carry a filter, so it is fetched with a query.
+    def find(key, select: nil, expand: nil)
+      return find_with_filters(key, select, expand) if client.default_filters_for(self).any? && primary_key
+
+      params = {}
+      params['$select'] = Array(select).join(',') if select
+      params['$expand'] = Array(expand).join(',') if expand
+      response = get_by_key(key, params)
+      return nil if response.status == 404
+      raise RequestError.new(request, response, self) unless response.success?
+
+      record = JSON.parse(response.body)
+      raise ResponseError.new(request, response, self) if record.key?('error')
+
+      entity_type.parse(record)
+    rescue Faraday::ConnectionFailed
+      raise NoResponse.new(request, nil, self)
+    end
+
+    # The key as an OData literal: quoted unless the key field is a number
+    def key_literal(key)
+      type = property(primary_key.to_s)&.data_type
+      type.nil? || type == 'Edm.String' ? ResoTransport.quote(key) : key.to_s
+    end
+
+    def get_by_key(key, params = {})
+      client.connection.get("#{url}(#{key_literal(key)})", params) do |req|
+        req.headers['Accept'] = 'application/json'
+        @request = req
+      end
     end
 
     def get(params)
@@ -63,6 +103,13 @@ module ResoTransport
     def localization(name)
       self.local = localizations[name] if localizations.key?(name)
       self
+    end
+
+    private def find_with_filters(key, select, expand)
+      q = query.set_query_params('$filter' => "#{primary_key} eq #{key_literal(key)}").limit(1)
+      q = q.select(*Array(select)) if select
+      q = q.expand(*Array(expand)) if expand
+      q.results.first
     end
 
     def to_s

@@ -65,16 +65,11 @@ module ResoTransport
       when 'ComplexType'
         @current_complex_type = ResoTransport::EntityType.from_stream(args)
       when 'PropertyRef'
-        @current_entity_type.primary_key = args['Name']
+        @current_entity_type.primary_key = args['Name'] if @current_entity_type
       when 'Property'
-        if @current_entity_type
-          @current_entity_type.properties << ResoTransport::Property.from_stream(args.merge(schema: @schemas.last))
-        end
-        if @current_complex_type
-          @current_complex_type.properties << ResoTransport::Property.from_stream(args.merge(schema: @schemas.last))
-        end
+        current_type&.properties&.push(ResoTransport::Property.from_stream(args.merge(schema: @schemas.last)))
       when 'NavigationProperty'
-        @current_entity_type.navigation_properties << ResoTransport::Property.from_stream(args)
+        current_type&.navigation_properties&.push(ResoTransport::Property.from_stream(args))
       when 'EnumType'
         @current_enum_type = ResoTransport::Enum.from_stream(args.merge(schema: @schemas.last))
       when 'Member'
@@ -87,23 +82,40 @@ module ResoTransport
         end
       end
     rescue StandardError => e
-      puts e.inspect
-      puts "Error processing Tag: #{[name, args].inspect}"
+      # One tag we can't read shouldn't lose the rest of the metadata. Say so in
+      # the log, never on stdout, which belongs to the program using this gem.
+      ResoTransport.configuration.logger&.warn("ResoTransport: skipped metadata tag #{[name, args].inspect}: #{e.inspect}")
+    end
+
+    # The EntityType or ComplexType being read, if any
+    def current_type
+      @current_entity_type || @current_complex_type
+    end
+
+    def enumeration(name)
+      @enumerations_by_name ||= enumerations.to_h { |e| [e.name, e] }
+      @enumerations_by_name[name]
     end
 
     def tag_end(name)
       case name
       when 'EntityType'
-        @current_entity_type.schema = @schemas.last.namespace
-        @schemas.last.entity_types << @current_entity_type
+        if @current_entity_type
+          @current_entity_type.schema = @schemas.last.namespace
+          @schemas.last.entity_types << @current_entity_type
+        end
+        @current_entity_type = nil
       when 'ComplexType'
-        @current_complex_type.schema = @schemas.last.namespace
-        @schemas.last.complex_types << @current_complex_type
+        if @current_complex_type
+          @current_complex_type.schema = @schemas.last.namespace
+          @schemas.last.complex_types << @current_complex_type
+        end
+        @current_complex_type = nil
       when 'EnumType'
-        @enumerations << @current_enum_type
+        @enumerations << @current_enum_type if @current_enum_type
         @current_enum_type = nil
       when 'Member'
-        @current_enum_type.members << @current_member
+        @current_enum_type.members << @current_member if @current_enum_type && @current_member
         @current_member = nil
       end
     end

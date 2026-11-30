@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:DataServices>
+    <Schema Namespace="org.reso.metadata.enums" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EnumType Name="StandardStatus">
+        <Member Name="Active" Value="0"/>
+        <Member Name="ActiveUnderContract" Value="1">
+          <Annotation Term="RESO.OData.Metadata.StandardName" String="Active Under Contract"/>
+        </Member>
+        <Member Name="Closed" Value="2"/>
+      </EnumType>
+      <EnumType Name="Appliances">
+        <Member Name="Dishwasher" Value="0"/>
+        <Member Name="GasRange" Value="1">
+          <Annotation Term="RESO.OData.Metadata.StandardName" String="Gas Range"/>
+        </Member>
+      </EnumType>
+      <EnumType Name="View" IsFlags="true">
+        <Member Name="Ocean" Value="1"/>
+        <Member Name="CityLights" Value="2">
+          <Annotation Term="RESO.OData.Metadata.StandardName" String="City Lights"/>
+        </Member>
+      </EnumType>
+    </Schema>
+    <Schema Namespace="org.reso.metadata.complex" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <ComplexType Name="Showing">
+        <Property Name="Instructions" Type="Edm.String"/>
+        <Property Name="StartTime" Type="Edm.DateTimeOffset"/>
+      </ComplexType>
+    </Schema>
+    <Schema Namespace="org.reso.metadata" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Property">
+        <Key><PropertyRef Name="ListingKey"/></Key>
+        <Property Name="ListingKey" Type="Edm.String" Nullable="false" MaxLength="255"/>
+        <Property Name="ListingId" Type="Edm.String"/>
+        <Property Name="City" Type="Edm.String"/>
+        <Property Name="ListPrice" Type="Edm.Decimal" Precision="14" Scale="2"/>
+        <Property Name="BedroomsTotal" Type="Edm.Int32"/>
+        <Property Name="ModificationTimestamp" Type="Edm.DateTimeOffset"/>
+        <Property Name="CloseDate" Type="Edm.Date"/>
+        <Property Name="StandardStatus" Type="org.reso.metadata.enums.StandardStatus"/>
+        <Property Name="Appliances" Type="Collection(org.reso.metadata.enums.Appliances)"/>
+        <Property Name="View" Type="org.reso.metadata.enums.View"/>
+        <Property Name="Showing" Type="org.reso.metadata.complex.Showing"/>
+        <NavigationProperty Name="Media" Type="Collection(org.reso.metadata.Media)"/>
+      </EntityType>
+      <EntityType Name="Media">
+        <Key><PropertyRef Name="MediaKey"/></Key>
+        <Property Name="MediaKey" Type="Edm.String" Nullable="false"/>
+        <Property Name="MediaURL" Type="Edm.String"/>
+        <Property Name="Order" Type="Edm.Int32"/>
+        <Property Name="MediaModificationTimestamp" Type="Edm.DateTimeOffset"/>
+      </EntityType>
+      <EntityContainer Name="Default">
+        <EntitySet Name="Property" EntityType="org.reso.metadata.Property"/>
+        <EntitySet Name="Media" EntityType="org.reso.metadata.Media"/>
+      </EntityContainer>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

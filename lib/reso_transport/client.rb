@@ -9,6 +9,10 @@ module ResoTransport
     DEFAULT_OPEN_TIMEOUT = 10
     DEFAULT_TIMEOUT      = 60
 
+    # Filters ANDed into every query: an array of OData expressions, or
+    # something that responds to `call(resource)` and returns one
+    attr_accessor :default_filters
+
     attr_reader :connection, :uid, :vendor, :endpoint, :authentication, :md_file, :md_cache, :ds_file, :ds_cache, :use_replication_endpoint
 
     def initialize(options)
@@ -23,6 +27,7 @@ module ResoTransport
       @md_cache                 = options.fetch(:md_cache, ResoTransport::MetadataCache)
       @ds_cache                 = options.fetch(:ds_cache, ResoTransport::MetadataCache)
       @adapter                  = Array(options.fetch(:adapter, DEFAULT_ADAPTER))
+      @default_filters          = options.fetch(:default_filters, nil)
       @retry_options            = Retry.options_for(options.fetch(:retries, nil))
       @request_options          = {
         open_timeout: options.fetch(:open_timeout, DEFAULT_OPEN_TIMEOUT),
@@ -36,11 +41,21 @@ module ResoTransport
     def establish_connection(url)
       Faraday.new(url, connection_options) do |faraday|
         faraday.request  :url_encoded
-        faraday.response :logger, @logger || ResoTransport.configuration.logger
+        Client.log_to(faraday, @logger || ResoTransport.configuration.logger)
         # Outside the authentication, so a retried request is signed afresh
         faraday.use Retry, @retry_options
         faraday.use Authentication::Middleware, @authentication
         faraday.adapter(*@adapter)
+      end
+    end
+
+    # Log requests and responses when there's a logger to log to. Credentials
+    # in the Authorization header are never written to it.
+    def self.log_to(faraday, logger)
+      return unless logger
+
+      faraday.response :logger, logger do |log|
+        log.filter(/(Authorization: )"[^"]*"/i, '\1"[FILTERED]"')
       end
     end
 
@@ -61,6 +76,26 @@ module ResoTransport
 
     def datasystem
       @datasystem ||= Datasystem.new(self)
+    end
+
+    # The default filters that apply to a resource's queries
+    def default_filters_for(resource)
+      filters = default_filters.respond_to?(:call) ? default_filters.call(resource) : default_filters
+      Array(filters).map { |f| f.to_s.strip }.reject(&:empty?)
+    end
+
+    # One authenticated request to the service root, to check the server is
+    # there and accepts our credentials. Returns the response whatever its
+    # status, except that a rejected token raises AccessDenied and no
+    # connection raises NoResponse.
+    def ping
+      request = nil
+      connection.get('') do |req|
+        req.headers['Accept'] = 'application/json'
+        request = req
+      end
+    rescue Faraday::ConnectionFailed
+      raise NoResponse.new(request.respond_to?(:to_h) ? request.to_h : {}, nil, 'service root')
     end
 
     def fetch(url, headers = {})

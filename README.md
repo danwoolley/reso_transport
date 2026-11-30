@@ -48,6 +48,8 @@ Or you can set a logger for each specific instance of a client which can be usef
 @client = ResoTransport::Client.new(config.merge(logger: Logger.new("logfile")))
 ```
 
+Without a logger nothing is logged. The `Authorization` header is never written to the log.
+
 
 ### Getting Connected
 
@@ -249,6 +251,52 @@ To get 10 listings in Los Angeles OR Hollywood between 900K and 1M and at least 
   results
 ```
 
+#### One Record by Key
+
+```ruby
+  listing = @resource.find("20240305123456", select: %w[ListingKey ListPrice], expand: "Media")
+```
+
+Returns the record, parsed like query results, or `nil` if there's no such record. The key is quoted or not according to the key field's type.
+
+#### Paging
+
+`results` returns one page. To walk every page, following the server's next links:
+
+```ruby
+  @resource.query.eq(City: "Brea").limit(200).each_page do |records|
+    save(records)
+  end
+
+  @resource.query.each_record.first(500)   # stops fetching once it has 500
+  query.next_page                          # the page after the last one fetched, or nil
+```
+
+Without a block, `each_page` and `each_record` return Enumerators, so only the pages you use are requested.
+
+#### Default Filters
+
+To add a filter to every query a client sends, for example to narrow a shared feed to one source:
+
+```ruby
+  @client = ResoTransport::Client.new({
+    endpoint: ENDPOINT_URL,
+    authentication: { ... },
+    default_filters: ["OriginatingSystemName eq 'CRMLS'"]
+  })
+```
+
+Each is a raw OData expression, ANDed onto the query's own filter (an expression with a top-level `or` is parenthesized first). They apply to `results`, `count`, paging and `find`. For filters that depend on the resource, pass something callable: `default_filters: ->(resource) { resource.property("City") ? ["City ne null"] : [] }`.
+
+#### Checking the Connection
+
+```ruby
+  response = @client.ping    # one authenticated request to the service root
+  response.success?
+```
+
+`ping` returns the response whatever its status. It raises `ResoTransport::AccessDenied` if the credentials are rejected and `ResoTransport::NoResponse` if the server can't be reached.
+
 #### Expanding Child Records
 
 To see what child records can be expanded look at `expandable`:
@@ -334,7 +382,7 @@ The Faraday Request hash is attached to the error for `NoResponse`, `RequestErro
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. The integration tests talk to real MLS servers: copy `sample_secrets.yml` to `secrets.yml` and fill in your credentials to run them. Without that file they're skipped, and only the tests that need no credentials run; that's what CI runs. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. The integration tests talk to real MLS servers: copy `sample_secrets.yml` to `secrets.yml` and fill in your credentials to run them. Without that file they're skipped, and only the tests that need no credentials run; that's what CI runs. Those cover the metadata parser, value parsing and encoding, query building and the client, using `test/fixtures/metadata.xml` and Faraday's test adapter (see `OfflineClient` in `test/test_helper.rb`). You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
