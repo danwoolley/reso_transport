@@ -16,7 +16,7 @@ And then execute:
 
     $ bundle
 
-This is a fork of [wrstudios/reso_transport](https://github.com/wrstudios/reso_transport). The `reso_transport` gem on rubygems.org is the original, not this fork, so install from git as above. To stay on a release, add `tag: 'v2.4.0'` (see the [changelog](CHANGELOG.md)). Ruby 3.1 or newer is required.
+This is a fork of [wrstudios/reso_transport](https://github.com/wrstudios/reso_transport). The `reso_transport` gem on rubygems.org is the original, not this fork, so install from git as above. To stay on a release, add `tag: 'v2.4.0'` (see the [changelog](CHANGELOG.md)). Ruby 3.3 or newer is required.
 
 ## Usage
 
