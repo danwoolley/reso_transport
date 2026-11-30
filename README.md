@@ -337,7 +337,7 @@ The Faraday Request hash is attached to the error for `NoResponse`, `RequestErro
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. The integration tests talk to real MLS servers: copy `sample_secrets.yml` to `secrets.yml` and fill in your credentials to run them. Without that file they're skipped, and only the tests that need no credentials run; that's what CI runs. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. The integration tests talk to real MLS servers: copy `sample_secrets.yml` to `secrets.yml` and fill in your credentials to run them. Without that file they're skipped, and only the tests that need no credentials run; that's what CI runs. Those cover the metadata parser, value parsing and encoding, query building and the client, using `test/fixtures/metadata.xml` and Faraday's test adapter (see `OfflineClient` in `test/test_helper.rb`). You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
