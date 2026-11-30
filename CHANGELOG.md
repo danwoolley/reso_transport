@@ -1,5 +1,13 @@
 # Reso Transport Changelog
 
+## 2.4.0
+
+* `Resource#find(key, select:, expand:)` fetches one record by its key; `nil` if there is none.
+* `Query#each_page`, `#each_record` and `#next_page` walk a result set page by page.
+* New `default_filters:` client option: OData expressions ANDed into every query, or a callable
+  that returns them for a resource.
+* `Client#ping` makes one authenticated request to the service root.
+
 ## 2.3.0
 
 * Fix the metadata parser adding every field declared after a `ComplexType` to that complex type
