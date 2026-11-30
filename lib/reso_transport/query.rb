@@ -81,6 +81,42 @@ module ResoTransport
       resource.parse(results)
     end
 
+    # The page after the last one fetched, or nil when there isn't one
+    def next_page
+      return nil if next_link.nil?
+
+      parsed = handle_response resource.get_next_link_results(next_link)
+      @next_link = parsed.fetch('@odata.nextLink', nil)
+      resource.parse(Array(parsed.delete('value')))
+    rescue Faraday::ConnectionFailed
+      raise NoResponse.new(resource.request, nil, resource)
+    end
+
+    # Yields each page of results in turn, following the server's next links
+    # until they run out. Without a block, returns an Enumerator.
+    #
+    #   query.each_page { |records| save(records) }
+    #   query.each_page.first(3)            # at most three pages
+    #   query.each_record.first(500)        # stops fetching once it has 500
+    def each_page
+      return enum_for(:each_page) unless block_given?
+
+      page = results
+      loop do
+        yield page
+        page = next_page
+        break if page.nil?
+      end
+      self
+    end
+
+    # Yields every record, fetching pages as they're needed
+    def each_record(&block)
+      return enum_for(:each_record) unless block_given?
+
+      each_page { |page| page.each(&block) }
+    end
+
     # Can only be accessed after results call or if it's being set
     def next_link
       @next_link
@@ -163,6 +199,9 @@ module ResoTransport
 
       params['$filter'] = compile_filters unless sub_queries.empty?
       params.merge!(query_parameters) unless query_parameters.empty?
+
+      defaults = resource.client.default_filters_for(resource)
+      params['$filter'] = ResoTransport.and_filters(params['$filter'], defaults) if defaults.any?
 
       params
     end
