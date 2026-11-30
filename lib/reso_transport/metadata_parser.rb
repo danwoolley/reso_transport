@@ -54,33 +54,31 @@ module ResoTransport
     #       enumerations
     #
 
+    # The handler for each opening tag worth reading
+    START_HANDLERS = {
+      'Schema' => :start_schema,
+      'EntitySet' => :start_entity_set,
+      'EntityType' => :start_entity_type,
+      'ComplexType' => :start_complex_type,
+      'PropertyRef' => :start_property_ref,
+      'Property' => :start_property,
+      'NavigationProperty' => :start_navigation_property,
+      'EnumType' => :start_enum_type,
+      'Member' => :start_member,
+      'Annotation' => :start_annotation
+    }.freeze
+
+    # The handler for each closing tag that finishes something
+    END_HANDLERS = {
+      'EntityType' => :end_entity_type,
+      'ComplexType' => :end_complex_type,
+      'EnumType' => :end_enum_type,
+      'Member' => :end_member
+    }.freeze
+
     def tag_start(name, args)
-      case name
-      when 'Schema'
-        @schemas << ResoTransport::Schema.from_stream(args)
-      when 'EntitySet'
-        @entity_sets << ResoTransport::EntitySet.from_stream(args)
-      when 'EntityType'
-        @current_entity_type = ResoTransport::EntityType.from_stream(args)
-      when 'ComplexType'
-        @current_complex_type = ResoTransport::EntityType.from_stream(args)
-      when 'PropertyRef'
-        @current_entity_type.primary_key = args['Name'] if @current_entity_type
-      when 'Property'
-        current_type&.properties&.push(ResoTransport::Property.from_stream(args.merge(schema: @schemas.last)))
-      when 'NavigationProperty'
-        current_type&.navigation_properties&.push(ResoTransport::Property.from_stream(args))
-      when 'EnumType'
-        @current_enum_type = ResoTransport::Enum.from_stream(args.merge(schema: @schemas.last))
-      when 'Member'
-        @current_member = ResoTransport::Member.from_stream(args)
-      when 'Annotation'
-        if @current_enum_type && @current_member
-          @current_member.annotation = args['String']
-        elsif @current_entity_type || @current_complex_type
-          # raise args.inspect
-        end
-      end
+      handler = START_HANDLERS[name]
+      send(handler, args) if handler
     rescue StandardError => e
       # One tag we can't read shouldn't lose the rest of the metadata. Say so in
       # the log, never on stdout, which belongs to the program using this gem.
@@ -99,32 +97,83 @@ module ResoTransport
     end
 
     def tag_end(name)
-      case name
-      when 'EntityType'
-        if @current_entity_type
-          @current_entity_type.schema = @schemas.last.namespace
-          @schemas.last.entity_types << @current_entity_type
-        end
-        @current_entity_type = nil
-      when 'ComplexType'
-        if @current_complex_type
-          @current_complex_type.schema = @schemas.last.namespace
-          @schemas.last.complex_types << @current_complex_type
-        end
-        @current_complex_type = nil
-      when 'EnumType'
-        @enumerations << @current_enum_type if @current_enum_type
-        @current_enum_type = nil
-      when 'Member'
-        @current_enum_type.members << @current_member if @current_enum_type && @current_member
-        @current_member = nil
-      end
+      handler = END_HANDLERS[name]
+      send(handler) if handler
     end
 
     def datasystem?
       return @datasystem unless @datasystem.nil?
 
       @datasystem = @schemas.any? { |s| s.entity_types.any? { |t| t.name == 'DataSystem' } }
+    end
+
+    private
+
+    def start_schema(args)
+      @schemas << ResoTransport::Schema.from_stream(args)
+    end
+
+    def start_entity_set(args)
+      @entity_sets << ResoTransport::EntitySet.from_stream(args)
+    end
+
+    def start_entity_type(args)
+      @current_entity_type = ResoTransport::EntityType.from_stream(args)
+    end
+
+    def start_complex_type(args)
+      @current_complex_type = ResoTransport::EntityType.from_stream(args)
+    end
+
+    def start_property_ref(args)
+      @current_entity_type.primary_key = args['Name'] if @current_entity_type
+    end
+
+    def start_property(args)
+      current_type&.properties&.push(ResoTransport::Property.from_stream(args.merge(schema: @schemas.last)))
+    end
+
+    def start_navigation_property(args)
+      current_type&.navigation_properties&.push(ResoTransport::Property.from_stream(args))
+    end
+
+    def start_enum_type(args)
+      @current_enum_type = ResoTransport::Enum.from_stream(args.merge(schema: @schemas.last))
+    end
+
+    def start_member(args)
+      @current_member = ResoTransport::Member.from_stream(args)
+    end
+
+    # Only annotations on enum members are kept
+    def start_annotation(args)
+      @current_member.annotation = args['String'] if @current_enum_type && @current_member
+    end
+
+    def end_entity_type
+      if @current_entity_type
+        @current_entity_type.schema = @schemas.last.namespace
+        @schemas.last.entity_types << @current_entity_type
+      end
+      @current_entity_type = nil
+    end
+
+    def end_complex_type
+      if @current_complex_type
+        @current_complex_type.schema = @schemas.last.namespace
+        @schemas.last.complex_types << @current_complex_type
+      end
+      @current_complex_type = nil
+    end
+
+    def end_enum_type
+      @enumerations << @current_enum_type if @current_enum_type
+      @current_enum_type = nil
+    end
+
+    def end_member
+      @current_enum_type.members << @current_member if @current_enum_type && @current_member
+      @current_member = nil
     end
   end
 end
