@@ -29,8 +29,9 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'rexml'
 
   spec.add_development_dependency 'bundler', '~> 2'
-  spec.add_development_dependency 'byebug'
-  spec.add_development_dependency 'minitest'
+  # Development gems are held to versions that still run on Ruby 3.1, which CI tests
+  spec.add_development_dependency 'byebug', '< 13'
+  spec.add_development_dependency 'minitest', '~> 5'
   spec.add_development_dependency 'minitest-rg'
   spec.add_development_dependency 'rake'
 end

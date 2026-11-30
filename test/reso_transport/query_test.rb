@@ -1,6 +1,8 @@
 require 'test_helper'
 
 class ResoTransport::QueryTest < Minitest::Test
+  include LiveTest
+
   def config
     SECRETS[:bridge]
   end

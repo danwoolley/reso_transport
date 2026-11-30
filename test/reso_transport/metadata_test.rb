@@ -1,6 +1,8 @@
 require 'test_helper'
 
 class ResoTransport::MetadataTest < Minitest::Test
+  include LiveTest
+
   def test_bridge_metadata
     vendor = :bridge
 

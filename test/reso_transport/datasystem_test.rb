@@ -2,6 +2,8 @@ require 'test_helper'
 
 module ResoTransport
   class DatasystemTest < Minitest::Test
+    include LiveTest
+
     def test_rapattoni_datasystem
       vendor = :rapattoni
 

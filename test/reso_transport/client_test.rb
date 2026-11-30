@@ -2,6 +2,8 @@ require 'test_helper'
 
 module ResoTransport
   class ClientTest < Minitest::Test
+    include LiveTest
+
     def configure(config)
       log_io = StringIO.new
       logger = Logger.new(log_io)
