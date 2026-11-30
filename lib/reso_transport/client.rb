@@ -23,18 +23,11 @@ module ResoTransport
       @vendor                   = options.fetch(:vendor, {})
       @faraday_options          = options.fetch(:faraday_options, {})
       @logger                   = options.fetch(:logger, nil)
-      @md_file                  = options.fetch(:md_file, nil)
-      @ds_file                  = options.fetch(:ds_file, nil)
-      @md_cache                 = options.fetch(:md_cache, ResoTransport::MetadataCache)
-      @ds_cache                 = options.fetch(:ds_cache, ResoTransport::MetadataCache)
       @adapter                  = Array(options.fetch(:adapter, DEFAULT_ADAPTER))
       @default_filters          = options.fetch(:default_filters, nil)
       @retry_options            = Retry.options_for(options.fetch(:retries, nil))
-      @request_options          = {
-        open_timeout: options.fetch(:open_timeout, DEFAULT_OPEN_TIMEOUT),
-        timeout: options.fetch(:timeout, DEFAULT_TIMEOUT)
-      }.compact
-      @authentication.request_options = @request_options if @authentication.respond_to?(:request_options=)
+      assign_metadata_options(options)
+      assign_request_options(options)
       use_token_store(options.fetch(:token_store, nil))
       @connection = establish_connection(@endpoint)
     end
@@ -114,6 +107,22 @@ module ResoTransport
     end
 
     private
+
+    def assign_metadata_options(options)
+      @md_file  = options.fetch(:md_file, nil)
+      @ds_file  = options.fetch(:ds_file, nil)
+      @md_cache = options.fetch(:md_cache, ResoTransport::MetadataCache)
+      @ds_cache = options.fetch(:ds_cache, ResoTransport::MetadataCache)
+    end
+
+    # Timeouts for API requests, shared with the authentication's token requests
+    def assign_request_options(options)
+      @request_options = {
+        open_timeout: options.fetch(:open_timeout, DEFAULT_OPEN_TIMEOUT),
+        timeout: options.fetch(:timeout, DEFAULT_TIMEOUT)
+      }.compact
+      @authentication.request_options = @request_options if @authentication.respond_to?(:request_options=)
+    end
 
     # The timeouts are defaults: anything in faraday_options[:request] wins
     def connection_options

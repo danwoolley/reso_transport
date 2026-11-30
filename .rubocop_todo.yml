@@ -9,7 +9,6 @@
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
-    - 'lib/reso_transport/client.rb'
     - 'lib/reso_transport/metadata_parser.rb'
     - 'lib/reso_transport/property.rb'
     - 'lib/reso_transport/resource.rb'
@@ -24,7 +23,6 @@ Metrics/CyclomaticComplexity:
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
   Exclude:
-    - 'lib/reso_transport/client.rb'
     - 'lib/reso_transport/metadata_parser.rb'
     - 'lib/reso_transport/property.rb'
 
