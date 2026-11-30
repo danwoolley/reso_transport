@@ -1,6 +1,8 @@
 module ResoTransport
   module Authentication
     class FetchTokenAuth < AuthStrategy
+      SECRET_PARAMS = %i[client_secret password].freeze
+
       attr_reader :endpoint, :client_id, :client_secret, :grant_type, :scope, :username, :password
 
       # Faraday request options (timeouts) for the token request; the client sets them
@@ -29,7 +31,7 @@ module ResoTransport
       end
 
       def authenticate
-        response = connection.post(nil, auth_params { |req| @request = req })
+        response = connection.post(nil, auth_params) { |req| @request = req }
         json = parse_token_response(response.body)
 
         # Some token servers (e.g. AWS Cognito behind a proxy) report failures
@@ -41,13 +43,21 @@ module ResoTransport
         access_from(json)
       end
 
+      # The last token request, for errors. The credentials in its body are
+      # filtered out, since errors often end up in logs.
       def request
-        return @request.to_h if @request.respond_to? :to_h
+        return {} unless @request.respond_to? :to_h
 
-        {}
+        details = @request.to_h
+        details[:body] = filter_secrets(details[:body]) if details[:body].is_a?(Hash)
+        details
       end
 
       private
+
+      def filter_secrets(body)
+        body.to_h { |k, v| [k, SECRET_PARAMS.include?(k.to_sym) && v ? '[FILTERED]' : v] }
+      end
 
       def token_failed?(response, json)
         !response.success? || json['error'] || !json['access_token']

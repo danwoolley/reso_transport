@@ -45,4 +45,12 @@ class FetchTokenAuthTest < Minitest::Test
   def test_non_json_error_body_raises_access_denied_not_parser_error
     assert_raises(ResoTransport::AccessDenied) { auth_with(502, '<html>Bad Gateway</html>').authenticate }
   end
+
+  def test_access_denied_carries_the_request_without_secrets
+    err = assert_raises(ResoTransport::AccessDenied) { auth_with(401, '{"error":"invalid_client"}').authenticate }
+    assert_equal :post, err.request[:http_method]
+    assert_equal 'id', err.request[:body][:client_id]
+    assert_equal '[FILTERED]', err.request[:body][:client_secret]
+    refute_includes err.request.inspect, '"secret"'
+  end
 end
