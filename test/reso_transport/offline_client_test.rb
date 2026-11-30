@@ -71,7 +71,8 @@ class OfflineClientTest < Minitest::Test
   end
 
   def test_split_schema_and_class_name
-    assert_equal ['org.reso.metadata', 'Property'], ResoTransport.split_schema_and_class_name('org.reso.metadata.Property')
+    assert_equal ['org.reso.metadata', 'Property'],
+                 ResoTransport.split_schema_and_class_name('org.reso.metadata.Property')
     assert_equal ['', 'Property'], ResoTransport.split_schema_and_class_name('Property')
   end
 end

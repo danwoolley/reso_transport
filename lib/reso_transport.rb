@@ -49,12 +49,13 @@ module ResoTransport
   end
 
   # A quoted OData literal, optionally typed: 'Active', Enums.Status'Active'
-  STRING_LITERAL = /(?:[A-Za-z_][\w.]*)?'(?:[^']|'')*'/.freeze
+  STRING_LITERAL = /(?:[A-Za-z_][\w.]*)?'(?:[^']|'')*'/
 
   # AND filter expressions together. One with an `or` at its top level is put
   # in parentheses first, so joining it doesn't change what it means.
   def self.and_filters(*expressions)
-    expressions.flatten.map { |e| e.to_s.strip }.reject(&:empty?).map { |e| top_level_or?(e) ? "(#{e})" : e }.join(' and ')
+    parts = expressions.flatten.map { |e| e.to_s.strip }.reject(&:empty?)
+    parts.map { |e| top_level_or?(e) ? "(#{e})" : e }.join(' and ')
   end
 
   def self.top_level_or?(expression)

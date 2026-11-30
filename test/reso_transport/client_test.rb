@@ -20,12 +20,11 @@ module ResoTransport
         prop = client.resources['Property'] || client.resources['PropertyResi']
         assert prop
 
-        if prop.properties.size.zero?
+        if prop.properties.empty?
           skip("No Propery fields for #{key}")
         else
           assert prop.properties.size.positive?
         end
-
       end
     end
 

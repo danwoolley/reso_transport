@@ -7,7 +7,7 @@ class ResoTransport::MetadataTest < Minitest::Test
     vendor = :bridge
 
     client = ResoTransport::Client.new(SECRETS[vendor])
-    assert client.metadata.entity_sets.size > 0
+    assert client.metadata.entity_sets.size.positive?
 
     # verify we have a "Property" entity set (exposed resource)
     prop_set = client.metadata.entity_sets.detect { |es| es.name == 'Property' }
@@ -36,7 +36,7 @@ class ResoTransport::MetadataTest < Minitest::Test
     vendor = :trestle
 
     client = ResoTransport::Client.new(SECRETS[vendor])
-    assert client.metadata.entity_sets.size > 0
+    assert client.metadata.entity_sets.size.positive?
 
     # verify we have a "Property" entity set (exposed resource)
     prop_set = client.metadata.entity_sets.detect { |es| es.name == 'Property' }

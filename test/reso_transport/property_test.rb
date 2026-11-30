@@ -56,7 +56,8 @@ class PropertyTest < Minitest::Test
   end
 
   def test_encode_enums
-    assert_equal "'ActiveUnderContract'", property('StandardStatus').encode('Active Under Contract'), 'from the display name'
+    assert_equal "'ActiveUnderContract'", property('StandardStatus').encode('Active Under Contract'),
+                 'from the display name'
     assert_equal "'ActiveUnderContract'", property('StandardStatus').encode('ActiveUnderContract'), 'or the member name'
     assert_equal "'Active'", property('StandardStatus').encode('Active')
   end

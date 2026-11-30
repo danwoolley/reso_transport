@@ -18,7 +18,7 @@ module ResoTransport
       # fetched and stored.
       # @raise [ResoWebApi::Errors::AccessDenied] If authentication fails
       def ensure_valid_access!
-        return access if access && access.valid?
+        return access if access&.valid?
 
         @access = stored_access || store_access(authenticate)
       end

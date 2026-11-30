@@ -14,7 +14,8 @@ class OfflineQueryTest < Minitest::Test
     assert_equal({ '$top' => 1, '$count' => true }, query.limit(1).include_count.compile_params)
     assert_equal({ '$orderby' => 'ListPrice' }, query.order(:ListPrice).compile_params)
     assert_equal({ '$orderby' => 'ListPrice desc' }, query.order(:ListPrice, :desc).compile_params)
-    assert_equal({ '$top' => 1, replication: true }, query.limit(1).set_query_params({ replication: true }).compile_params)
+    assert_equal({ '$top' => 1, replication: true },
+                 query.limit(1).set_query_params({ replication: true }).compile_params)
   end
 
   def test_select_and_expand_accumulate
@@ -26,30 +27,34 @@ class OfflineQueryTest < Minitest::Test
     assert_equal({ '$expand' => 'Media,Rooms' }, query.expand(:Media).expand('Rooms').compile_params)
   end
 
-  def filter(&block)
-    query.instance_eval(&block).compile_params['$filter']
+  def filter(&)
+    query.instance_eval(&).compile_params['$filter']
   end
 
   def test_filters
-    assert_equal "City eq 'Brea'", filter { eq(City: 'Brea') }
-    assert_equal "City ne 'Brea'", filter { ne(City: 'Brea') }
-    assert_equal "City eq 'Brea' and ListPrice eq 100", filter { eq(City: 'Brea').eq(ListPrice: 100) }
-    assert_equal 'ListPrice gt 1 and ListPrice ge 2 and ListPrice lt 3 and ListPrice le 4',
-                 filter { gt(ListPrice: 1).ge(ListPrice: 2).lt(ListPrice: 3).le(ListPrice: 4) }
-    assert_equal "StandardStatus eq 'ActiveUnderContract'", filter { eq(StandardStatus: 'Active Under Contract') }
-    assert_equal 'ModificationTimestamp gt 2024-03-05T10:20:30Z',
-                 filter { gt(ModificationTimestamp: Time.utc(2024, 3, 5, 10, 20, 30)) }
+    assert_equal("City eq 'Brea'", filter { eq(City: 'Brea') })
+    assert_equal("City ne 'Brea'", filter { ne(City: 'Brea') })
+    assert_equal("City eq 'Brea' and ListPrice eq 100", filter { eq(City: 'Brea').eq(ListPrice: 100) })
+    assert_equal('ListPrice gt 1 and ListPrice ge 2 and ListPrice lt 3 and ListPrice le 4',
+                 filter { gt(ListPrice: 1).ge(ListPrice: 2).lt(ListPrice: 3).le(ListPrice: 4) })
+    assert_equal("StandardStatus eq 'ActiveUnderContract'", filter { eq(StandardStatus: 'Active Under Contract') })
+    assert_equal('ModificationTimestamp gt 2024-03-05T10:20:30Z',
+                 filter { gt(ModificationTimestamp: Time.utc(2024, 3, 5, 10, 20, 30)) })
   end
 
   def test_filter_groups
-    assert_equal "(City eq 'Brea' and ListPrice ge 100 and ListPrice le 200)",
-                 filter { all { eq(City: 'Brea').ge(ListPrice: 100).le(ListPrice: 200) } }
-    assert_equal "(City eq 'Brea' or ListPrice ge 100)", filter { any { eq(City: 'Brea').ge(ListPrice: 100) } }
-    assert_equal "(City eq 'Brea' or City eq 'Yorba Linda') and (StandardStatus eq 'Active' and ListPrice le 200)",
-                 filter { any { eq(City: 'Brea').eq(City: 'Yorba Linda') }.all { eq(StandardStatus: 'Active').le(ListPrice: 200) } }
+    assert_equal("(City eq 'Brea' and ListPrice ge 100 and ListPrice le 200)",
+                 filter { all { eq(City: 'Brea').ge(ListPrice: 100).le(ListPrice: 200) } })
+    assert_equal("(City eq 'Brea' or ListPrice ge 100)", filter { any { eq(City: 'Brea').ge(ListPrice: 100) } })
+    assert_equal("(City eq 'Brea' or City eq 'Yorba Linda') and (StandardStatus eq 'Active' and ListPrice le 200)",
+                 filter do
+                   any do
+                     eq(City: 'Brea').eq(City: 'Yorba Linda')
+                   end.all { eq(StandardStatus: 'Active').le(ListPrice: 200) }
+                 end)
     cities = ['Brea', 'Yorba Linda']
-    assert_equal "ListPrice eq 1000 and (City eq 'Brea' or City eq 'Yorba Linda')",
-                 filter { eq(ListPrice: 1000).any { cities.each { |c| eq(City: c) } } }
+    assert_equal("ListPrice eq 1000 and (City eq 'Brea' or City eq 'Yorba Linda')",
+                 filter { eq(ListPrice: 1000).any { cities.each { |c| eq(City: c) } } })
   end
 
   def test_an_unknown_field_is_an_error
@@ -62,15 +67,15 @@ class OfflineQueryTest < Minitest::Test
     client = offline_client do |stub|
       stub.get("#{API_URL}/Property") do |env|
         seen = env
-        json('@odata.nextLink' => "#{API_URL}/Property?$skip=2",
-             'value' => [{ 'ListingKey' => '1', 'CloseDate' => '2024-03-05', 'StandardStatus' => 'ActiveUnderContract' },
-                         { 'ListingKey' => '2', 'CloseDate' => nil, 'StandardStatus' => 'Closed' }])
+        first = { 'ListingKey' => '1', 'CloseDate' => '2024-03-05', 'StandardStatus' => 'ActiveUnderContract' }
+        second = { 'ListingKey' => '2', 'CloseDate' => nil, 'StandardStatus' => 'Closed' }
+        json('@odata.nextLink' => "#{API_URL}/Property?$skip=2", 'value' => [first, second])
       end
     end
     q = query(client).eq(City: 'Yorba Linda').limit(2)
     results = q.results
 
-    assert_equal %w[1 2], results.map { |r| r['ListingKey'] }
+    assert_equal(%w[1 2], results.map { |r| r['ListingKey'] })
     assert_equal Date.new(2024, 3, 5), results.first['CloseDate']
     assert_equal 'Active Under Contract', results.first['StandardStatus']
     assert_equal "#{API_URL}/Property?$skip=2", q.next_link

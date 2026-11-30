@@ -101,7 +101,8 @@ class TokenStoreTest < Minitest::Test
   end
 
   def test_a_rejected_stored_token_is_replaced_and_the_request_retried
-    Auth::FileTokenStore.new(@path).write(Auth::Access.new(access_token: 'stale', token_type: 'Bearer', expires_in: 3600))
+    Auth::FileTokenStore.new(@path).write(Auth::Access.new(access_token: 'stale', token_type: 'Bearer',
+                                                           expires_in: 3600))
     strategy = auth
     seen = []
     api = Faraday::Adapter::Test::Stubs.new do |stub|

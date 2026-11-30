@@ -13,7 +13,8 @@ module ResoTransport
     # something that responds to `call(resource)` and returns one
     attr_accessor :default_filters
 
-    attr_reader :connection, :uid, :vendor, :endpoint, :authentication, :md_file, :md_cache, :ds_file, :ds_cache, :use_replication_endpoint
+    attr_reader :connection, :uid, :vendor, :endpoint, :authentication, :md_file, :md_cache, :ds_file, :ds_cache,
+                :use_replication_endpoint
 
     def initialize(options)
       @use_replication_endpoint = options.fetch(:use_replication_endpoint, false)
@@ -35,12 +36,12 @@ module ResoTransport
       }.compact
       @authentication.request_options = @request_options if @authentication.respond_to?(:request_options=)
       use_token_store(options.fetch(:token_store, nil))
-      @connection               = establish_connection(@endpoint)
+      @connection = establish_connection(@endpoint)
     end
 
     def establish_connection(url)
       Faraday.new(url, connection_options) do |faraday|
-        faraday.request  :url_encoded
+        faraday.request :url_encoded
         Client.log_to(faraday, @logger || ResoTransport.configuration.logger)
         # Outside the authentication, so a retried request is signed afresh
         faraday.use Retry, @retry_options

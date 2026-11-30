@@ -1,5 +1,9 @@
+inherit_from: .rubocop_todo.yml
+
 AllCops:
   TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
 
 Layout/FirstHashElementIndentation:
   Enabled: false
@@ -9,10 +13,6 @@ Layout/MultilineMethodCallIndentation:
 
 Metrics/AbcSize:
   Max: 20
-
-Metrics/BlockLength:
-  Exclude:
-    - test/**/*
 
 Metrics/ClassLength:
   Max: 150
@@ -31,3 +31,21 @@ Style/Documentation:
 
 Style/FrozenStringLiteralComment:
   Enabled: false
+
+# Tests and the gemspec are long lists of steps by nature
+Metrics:
+  Exclude:
+    - test/**/*
+    - '*.gemspec'
+
+# Development gems are declared in the gemspec in this project
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+# query.any { ... }.all { ... } is how the query DSL is meant to be used
+Style/MultilineBlockChain:
+  Enabled: false
+
+Style/ClassAndModuleChildren:
+  Exclude:
+    - test/**/*

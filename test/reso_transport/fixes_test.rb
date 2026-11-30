@@ -27,7 +27,7 @@ class FixesTest < Minitest::Test
       </Schema></DataServices></Edmx>
     XML
     schema = parser.schemas.first
-    assert_equal [['City'], ['MemberKey']], schema.entity_types.map { |e| e.properties.map(&:name) }
+    assert_equal([['City'], ['MemberKey']], schema.entity_types.map { |e| e.properties.map(&:name) })
     assert_equal ['Instructions'], schema.complex_types.first.properties.map(&:name)
     assert_equal ['Agent'], schema.complex_types.first.navigation_properties.map(&:name)
     assert_empty schema.entity_types.first.navigation_properties

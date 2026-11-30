@@ -3,7 +3,7 @@ require_relative 'base_metadata'
 module ResoTransport
   class Metadata < BaseMetadata
     def initialize(client)
-      super client
+      super
       @prefix = 'md'
       @classname = self.class.name
     end

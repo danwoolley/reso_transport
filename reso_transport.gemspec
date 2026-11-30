@@ -13,9 +13,10 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/danwoolley/reso_transport'
   spec.metadata      = {
     'source_code_uri' => 'https://github.com/danwoolley/reso_transport',
-    'changelog_uri' => 'https://github.com/danwoolley/reso_transport/blob/master/CHANGELOG.md'
+    'changelog_uri' => 'https://github.com/danwoolley/reso_transport/blob/master/CHANGELOG.md',
+    'rubygems_mfa_required' => 'true'
   }
-  spec.license       = 'MIT'
+  spec.license = 'MIT'
 
   # The oldest Ruby CI tests
   spec.required_ruby_version = '>= 3.1'
@@ -39,4 +40,5 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency 'minitest', '~> 5'
   spec.add_development_dependency 'minitest-rg'
   spec.add_development_dependency 'rake'
+  spec.add_development_dependency 'rubocop', '~> 1.93'
 end
