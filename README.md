@@ -1,5 +1,4 @@
-[![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/wrstudios/reso_transport)
-[![Gem Version](https://badge.fury.io/rb/reso_transport.svg)](https://badge.fury.io/rb/reso_transport)
+[![Tests](https://github.com/danwoolley/reso_transport/actions/workflows/test.yml/badge.svg)](https://github.com/danwoolley/reso_transport/actions/workflows/test.yml)
 
 # ResoTransport
 
@@ -10,16 +9,14 @@ A Ruby gem for connecting to and interacting with RESO WebAPI services.  Learn m
 Add this line to your application's Gemfile:
 
 ```ruby
-gem 'reso_transport'
+gem 'reso_transport', git: 'https://github.com/danwoolley/reso_transport'
 ```
 
 And then execute:
 
     $ bundle
 
-Or install it yourself as:
-
-    $ gem install reso_transport
+This is a fork of [wrstudios/reso_transport](https://github.com/wrstudios/reso_transport). The `reso_transport` gem on rubygems.org is the original, not this fork, so install from git as above. To stay on a release, add `tag: 'v2.4.0'` (see the [changelog](CHANGELOG.md)). Ruby 3.1 or newer is required.
 
 ## Usage
 

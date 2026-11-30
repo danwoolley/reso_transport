@@ -17,7 +17,7 @@ end
 
 require 'irb'
 require 'yaml'
-require 'byebug'
+require 'debug' # Ruby's own debugger: call `debugger` to stop
 
 SECRETS = YAML.load_file('secrets.yml')
 

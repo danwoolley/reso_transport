@@ -10,10 +10,15 @@ Gem::Specification.new do |spec|
 
   spec.summary       = 'A utility for consuming RESO Web API connections'
   spec.description   = 'Supports Trestle, Spark, Bridge Interactive, MLS Grid'
-  spec.homepage      = 'http://github.com/wrstudios/reso_transport'
+  spec.homepage      = 'https://github.com/danwoolley/reso_transport'
+  spec.metadata      = {
+    'source_code_uri' => 'https://github.com/danwoolley/reso_transport',
+    'changelog_uri' => 'https://github.com/danwoolley/reso_transport/blob/master/CHANGELOG.md'
+  }
   spec.license       = 'MIT'
 
-  spec.required_ruby_version = '>= 2.6'
+  # The oldest Ruby CI tests
+  spec.required_ruby_version = '>= 3.1'
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
@@ -26,11 +31,11 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency 'faraday', '~> 2'
   spec.add_dependency 'faraday-net_http_persistent', '~> 2'
-  spec.add_dependency 'rexml'
+  # Older versions have denial-of-service advisories
+  spec.add_dependency 'rexml', '>= 3.4.2'
 
   spec.add_development_dependency 'bundler', '~> 2'
   # Development gems are held to versions that still run on Ruby 3.1, which CI tests
-  spec.add_development_dependency 'byebug', '< 13'
   spec.add_development_dependency 'minitest', '~> 5'
   spec.add_development_dependency 'minitest-rg'
   spec.add_development_dependency 'rake'

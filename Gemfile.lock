@@ -4,12 +4,11 @@ PATH
     reso_transport (2.4.0)
       faraday (~> 2)
       faraday-net_http_persistent (~> 2)
-      rexml
+      rexml (>= 3.4.2)
 
 GEM
   remote: https://rubygems.org/
   specs:
-    byebug (12.0.0)
     connection_pool (2.5.5)
     faraday (2.15.1)
       faraday-net_http (>= 2.0, < 3.6)
@@ -45,7 +44,6 @@ PLATFORMS
 
 DEPENDENCIES
   bundler (~> 2)
-  byebug (< 13)
   connection_pool (< 3)
   minitest (~> 5)
   minitest-rg
