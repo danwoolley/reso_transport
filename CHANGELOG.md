@@ -1,5 +1,13 @@
 # Reso Transport Changelog
 
+## 2.2.0
+
+* Requests the server answers with 429, 502, 503 or 504 are sent again, up to 3 times, waiting
+  as long as `Retry-After` asks or else 1, 2, 4 seconds (never more than 30). Tune it with the
+  `retries:` client option, or turn it off with `retries: false`.
+* New `open_timeout:` (default 10 seconds) and `timeout:` (default 60) client options, applied
+  to the token request as well. Before, Ruby's own defaults applied: 60 seconds for each.
+
 ## 2.1.0
 
 * Keep the connection to the server open between requests (`faraday-net_http_persistent`), so

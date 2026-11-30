@@ -119,6 +119,27 @@ When using this feature, you can retrieve the next link by accessing `next_link`
   next_link = @client.resources["Property"].query.next_link
 ```
 
+### Retries and Timeouts
+
+When the server answers 429, 502, 503 or 504, the request is sent again, up to 3 times. It waits as long as the server's `Retry-After` header asks, or else 1, 2, then 4 seconds, and never more than 30 seconds at a time. If the retries run out you get the same `ResoTransport::RequestError` as before. Connection failures and timeouts are not retried.
+
+```ruby
+  @client = ResoTransport::Client.new({
+    endpoint: ENDPOINT_URL,
+    authentication: { ... },
+    retries: {
+      max: 5,                 # tries after the first; default 3
+      max_wait: 60,           # longest single wait in seconds; default 30
+      statuses: [429, 503],   # default [429, 502, 503, 504]
+      on_retry: ->(info) { warn "HTTP #{info[:status]}; retrying in #{info[:wait]}s (#{info[:attempt]} of #{info[:max]})" }
+    },
+    open_timeout: 10,         # seconds to open a connection; this is the default
+    timeout: 60               # seconds to wait for the server to send more; this is the default
+  })
+```
+
+Pass `retries: false` to turn retrying off, for example if your own code already retries. The timeouts also apply to the token request. Pass `nil` for either timeout to fall back to Ruby's own default, and anything in `faraday_options[:request]` takes precedence.
+
 ### Caching Metadata
 
 The metadata file itself is large and parsing it is slow, so ResoTransport has built in support for caching the metadata to your file system. In the example above
