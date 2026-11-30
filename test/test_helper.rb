@@ -1,9 +1,4 @@
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
-begin
-  require 'byebug'
-rescue LoadError
-  # the debugger is optional
-end
 require 'reso_transport'
 require 'minitest/autorun'
 require 'minitest/rg'
