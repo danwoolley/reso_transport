@@ -3,6 +3,9 @@ module ResoTransport
     class FetchTokenAuth < AuthStrategy
       attr_reader :endpoint, :client_id, :client_secret, :grant_type, :scope, :username, :password
 
+      # Faraday request options (timeouts) for the token request; the client sets them
+      attr_accessor :request_options
+
       def initialize(options)
         super()
 
@@ -17,7 +20,7 @@ module ResoTransport
       end
 
       def connection
-        @connection ||= Faraday.new(@endpoint) do |faraday|
+        @connection ||= Faraday.new(@endpoint, request: request_options || {}) do |faraday|
           faraday.request :url_encoded
           faraday.request :authorization, :basic, client_id, client_secret
           faraday.response :logger, ResoTransport.configuration.logger if ResoTransport.configuration.logger

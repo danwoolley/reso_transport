@@ -4,6 +4,11 @@ module ResoTransport
     # first request pays for the TCP and TLS handshakes.
     DEFAULT_ADAPTER = :net_http_persistent
 
+    # Seconds to wait for a connection to open, and for the server to send
+    # more of a response once it has started.
+    DEFAULT_OPEN_TIMEOUT = 10
+    DEFAULT_TIMEOUT      = 60
+
     attr_reader :connection, :uid, :vendor, :endpoint, :authentication, :md_file, :md_cache, :ds_file, :ds_cache, :use_replication_endpoint
 
     def initialize(options)
@@ -18,14 +23,22 @@ module ResoTransport
       @md_cache                 = options.fetch(:md_cache, ResoTransport::MetadataCache)
       @ds_cache                 = options.fetch(:ds_cache, ResoTransport::MetadataCache)
       @adapter                  = Array(options.fetch(:adapter, DEFAULT_ADAPTER))
+      @retry_options            = Retry.options_for(options.fetch(:retries, nil))
+      @request_options          = {
+        open_timeout: options.fetch(:open_timeout, DEFAULT_OPEN_TIMEOUT),
+        timeout: options.fetch(:timeout, DEFAULT_TIMEOUT)
+      }.compact
+      @authentication.request_options = @request_options if @authentication.respond_to?(:request_options=)
       use_token_store(options.fetch(:token_store, nil))
       @connection               = establish_connection(@endpoint)
     end
 
     def establish_connection(url)
-      Faraday.new(url, @faraday_options) do |faraday|
+      Faraday.new(url, connection_options) do |faraday|
         faraday.request  :url_encoded
         faraday.response :logger, @logger || ResoTransport.configuration.logger
+        # Outside the authentication, so a retried request is signed afresh
+        faraday.use Retry, @retry_options
         faraday.use Authentication::Middleware, @authentication
         faraday.adapter(*@adapter)
       end
@@ -65,6 +78,12 @@ module ResoTransport
     end
 
     private
+
+    # The timeouts are defaults: anything in faraday_options[:request] wins
+    def connection_options
+      request = @request_options.merge((@faraday_options[:request] || {}).to_h)
+      @faraday_options.merge(request: request)
+    end
 
     # A fetched token can be kept between processes: pass `token_store:` a file
     # path, or any object with read / write(access) / clear. Static tokens
