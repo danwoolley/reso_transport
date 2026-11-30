@@ -72,14 +72,24 @@ module ResoTransport
       loop do
         env.body = body # a retried request sends what the first one did
         response = @app.call(env)
-        return response unless attempt < @options[:max] && @options[:statuses].include?(response.status)
+        return response unless retry?(response, attempt)
 
         attempt += 1
         wait = self.class.wait_for(response.headers, attempt, @options[:max_wait])
-        @options[:on_retry]&.call(attempt: attempt, max: @options[:max], status: response.status, wait: wait,
-                                  method: env.method, url: env.url.to_s)
+        notify_retry(env, response, attempt, wait)
         @options[:sleeper].call(wait)
       end
+    end
+
+    private
+
+    def retry?(response, attempt)
+      attempt < @options[:max] && @options[:statuses].include?(response.status)
+    end
+
+    def notify_retry(env, response, attempt, wait)
+      @options[:on_retry]&.call(attempt: attempt, max: @options[:max], status: response.status, wait: wait,
+                                method: env.method, url: env.url.to_s)
     end
   end
 end
