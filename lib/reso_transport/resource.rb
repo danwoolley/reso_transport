@@ -105,13 +105,6 @@ module ResoTransport
       self
     end
 
-    private def find_with_filters(key, select, expand)
-      q = query.set_query_params('$filter' => "#{primary_key} eq #{key_literal(key)}").limit(1)
-      q = q.select(*Array(select)) if select
-      q = q.expand(*Array(expand)) if expand
-      q.results.first
-    end
-
     def to_s
       %(#<ResoTransport::Resource entity_set="#{name}", schema="#{schema&.namespace}">)
     end
@@ -124,6 +117,15 @@ module ResoTransport
       return @request.to_h if @request.respond_to? :to_h
 
       {}
+    end
+
+    private
+
+    def find_with_filters(key, select, expand)
+      q = query.set_query_params('$filter' => "#{primary_key} eq #{key_literal(key)}").limit(1)
+      q = q.select(*Array(select)) if select
+      q = q.expand(*Array(expand)) if expand
+      q.results.first
     end
   end
 end

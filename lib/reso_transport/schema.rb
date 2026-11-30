@@ -1,8 +1,7 @@
 module ResoTransport
   Schema = Struct.new(:namespace) do
-
     def self.from_stream(args)
-      new(args["Namespace"])
+      new(args['Namespace'])
     end
 
     def entity_types
@@ -16,6 +15,5 @@ module ResoTransport
     def enumerations
       @enumerations ||= []
     end
-
   end
 end

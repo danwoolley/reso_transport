@@ -40,7 +40,7 @@ module ResoTransport
 
         Access.new({
           access_token: json.fetch('access_token'),
-          expires_in: json.fetch('expires_in', 1 << (1.size * 8 - 2) - 1),
+          expires_in: json.fetch('expires_in', 1 << (((1.size * 8) - 2) - 1)),
           token_type: json.fetch('token_type', 'Bearer')
         })
       end

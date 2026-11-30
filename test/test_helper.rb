@@ -25,14 +25,14 @@ module OfflineClient
   API_URL  = 'https://api.example.com/odata'.freeze
   METADATA = File.expand_path('fixtures/metadata.xml', __dir__)
 
-  def offline_client(options = {}, &stubs)
+  def offline_client(options = {}, &)
     ResoTransport::Client.new({
       endpoint: API_URL,
       authentication: { access_token: 'test-token' },
       md_file: METADATA,
       logger: Logger.new(File::NULL),
       retries: false,
-      adapter: [:test, Faraday::Adapter::Test::Stubs.new(&stubs)]
+      adapter: [:test, Faraday::Adapter::Test::Stubs.new(&)]
     }.merge(options))
   end
 

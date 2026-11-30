@@ -84,7 +84,8 @@ module ResoTransport
     rescue StandardError => e
       # One tag we can't read shouldn't lose the rest of the metadata. Say so in
       # the log, never on stdout, which belongs to the program using this gem.
-      ResoTransport.configuration.logger&.warn("ResoTransport: skipped metadata tag #{[name, args].inspect}: #{e.inspect}")
+      tag = [name, args].inspect
+      ResoTransport.configuration.logger&.warn("ResoTransport: skipped metadata tag #{tag}: #{e.inspect}")
     end
 
     # The EntityType or ComplexType being read, if any

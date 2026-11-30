@@ -20,7 +20,7 @@ class ResoTransport::QueryTest < Minitest::Test
     q.limit(1).set_query_params({ replication: true })
     expected = { '$top' => 1, replication: true }
 
-    assert_equal  expected, q.compile_params
+    assert_equal expected, q.compile_params
   end
 
   # Test all the easy stuff first

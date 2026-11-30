@@ -75,7 +75,7 @@ class QueryApiTest < Minitest::Test
   def test_each_page_follows_the_next_links
     pages = []
     query = paged_client.resources['Property'].query.limit(2)
-    assert_same query, query.each_page { |records| pages << records.map { |r| r['ListingKey'] } }
+    assert_same(query, query.each_page { |records| pages << records.map { |r| r['ListingKey'] } })
     assert_equal [%w[1a 1b], %w[2a 2b], %w[3a 3b]], pages
     assert_equal ['%24top=2', 'page=2', 'page=3'], @page_requests
     assert_nil query.next_link
@@ -89,8 +89,10 @@ class QueryApiTest < Minitest::Test
 
   def test_each_record
     query = paged_client.resources['Property'].query
-    assert_equal %w[1a 1b 2a 2b 3a 3b], query.each_record.map { |r| r['ListingKey'] }
-    assert_equal %w[1a 1b 2a], paged_client.resources['Property'].query.each_record.first(3).map { |r| r['ListingKey'] }
+    assert_equal(%w[1a 1b 2a 2b 3a 3b], query.each_record.map { |r| r['ListingKey'] })
+    assert_equal(%w[1a 1b 2a], paged_client.resources['Property'].query.each_record.first(3).map do |r|
+      r['ListingKey']
+    end)
     assert_equal 2, @page_requests.size
   end
 
@@ -98,15 +100,20 @@ class QueryApiTest < Minitest::Test
     query = paged_client.resources['Property'].query
     assert_nil query.next_page, 'nothing fetched yet'
     query.results
-    assert_equal %w[2a 2b], query.next_page.map { |r| r['ListingKey'] }
-    assert_equal %w[3a 3b], query.next_page.map { |r| r['ListingKey'] }
+    assert_equal(%w[2a 2b], query.next_page.map { |r| r['ListingKey'] })
+    assert_equal(%w[3a 3b], query.next_page.map { |r| r['ListingKey'] })
     assert_nil query.next_page
   end
 
   def test_a_failed_page_raises
     client = offline_client do |stub|
       stub.get("#{API_URL}/Property") do |env|
-        env.params['page'] ? [503, {}, 'busy'] : json('value' => [{}], '@odata.nextLink' => "#{API_URL}/Property?page=2")
+        if env.params['page']
+          [503, {},
+           'busy']
+        else
+          json('value' => [{}], '@odata.nextLink' => "#{API_URL}/Property?page=2")
+        end
       end
     end
     pages = 0
@@ -157,7 +164,8 @@ class QueryApiTest < Minitest::Test
     client = offline_client(default_filters: ["City eq 'Brea' or City eq 'Yorba Linda'", 'ListPrice gt 5'])
     assert_equal "(City eq 'A' or City eq 'B') and (City eq 'Brea' or City eq 'Yorba Linda') and ListPrice gt 5",
                  filter_of(client) { set_query_params('$filter' => "City eq 'A' or City eq 'B'") }
-    assert_equal "(City eq 'A' or City eq 'B') and x eq 1", ResoTransport.and_filters("(City eq 'A' or City eq 'B')", 'x eq 1')
+    assert_equal "(City eq 'A' or City eq 'B') and x eq 1",
+                 ResoTransport.and_filters("(City eq 'A' or City eq 'B')", 'x eq 1')
     assert_equal "Name eq 'this or that' and x eq 1", ResoTransport.and_filters("Name eq 'this or that'", 'x eq 1'),
                  'an "or" inside a quoted value is not an operator'
     assert_equal 'x eq 1', ResoTransport.and_filters(nil, '', ['x eq 1'])
@@ -204,7 +212,10 @@ class QueryApiTest < Minitest::Test
     end
     property = client.resources['Property']
     assert_equal 'abc', property.find('abc', select: :ListingKey)['ListingKey']
-    assert_equal({ '$filter' => "ListingKey eq 'abc' and StandardStatus eq 'Active'", '$top' => '1', '$select' => 'ListingKey' }, seen)
+    assert_equal(
+      { '$filter' => "ListingKey eq 'abc' and StandardStatus eq 'Active'", '$top' => '1',
+        '$select' => 'ListingKey' }, seen
+    )
     assert_nil property.find('other'), 'a record the filters exclude is not found'
   end
 

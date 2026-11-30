@@ -4,7 +4,7 @@ module ResoTransport
 
     def initialize(resource)
       @resource = resource
-      super message
+      super(message)
     end
 
     def resource_name
@@ -21,7 +21,7 @@ module ResoTransport
   class EncodeError < ResourceError
     def initialize(resource, property)
       @property = property
-      super resource
+      super(resource)
     end
 
     def message
@@ -41,7 +41,7 @@ module ResoTransport
     def initialize(request, response, resource = nil)
       @response = response.respond_to?(:to_hash) ? response.to_hash : response
       @request = request
-      super resource
+      super(resource)
     end
 
     def message

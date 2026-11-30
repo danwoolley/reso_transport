@@ -19,11 +19,12 @@ module ResoTransport
         conditions.each_pair do |k, v|
           current_query_context << "#{k} #{op} #{encode_value(k, v)}"
         end
-        return self
+        self
       end
     end
 
-    def set_query_params(params)
+    # Public API since the first release, so it keeps its name
+    def set_query_params(params) # rubocop:disable Naming/AccessorMethodName
       query_parameters.merge!(params)
       self
     end

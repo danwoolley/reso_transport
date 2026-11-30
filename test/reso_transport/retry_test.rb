@@ -128,14 +128,22 @@ class RetryTest < Minitest::Test
   end
 
   def test_client_retries_can_be_turned_off
-    c = client(retries: false, adapter: [:test, Faraday::Adapter::Test::Stubs.new { |s| s.get("#{API_URL}/Property") { @calls += 1; [503, {}, ''] } }])
+    c = client(retries: false, adapter: [:test, Faraday::Adapter::Test::Stubs.new do |s|
+      s.get("#{API_URL}/Property") do
+        @calls += 1
+        [503, {}, '']
+      end
+    end])
     assert_equal 503, c.connection.get('Property').status
     assert_equal 1, @calls
   end
 
   def test_client_gives_up_with_the_usual_request_error
     stubs = Faraday::Adapter::Test::Stubs.new do |s|
-      s.get("#{API_URL}/$metadata") { @calls += 1; [503, {}, 'busy'] }
+      s.get("#{API_URL}/$metadata") do
+        @calls += 1
+        [503, {}, 'busy']
+      end
     end
     c = client(adapter: [:test, stubs], retries: { max: 2, sleeper: ->(s) { @waits << s } })
     error = assert_raises(ResoTransport::RequestError) { c.resources }
@@ -148,7 +156,8 @@ class RetryTest < Minitest::Test
     assert_equal [10, 60], client.connection.options.to_h.values_at(:open_timeout, :timeout), 'the defaults'
     custom = client(open_timeout: 3, timeout: 20)
     assert_equal [3, 20], custom.connection.options.to_h.values_at(:open_timeout, :timeout)
-    assert_equal [nil, nil], client(open_timeout: nil, timeout: nil).connection.options.to_h.values_at(:open_timeout, :timeout)
+    assert_equal [nil, nil],
+                 client(open_timeout: nil, timeout: nil).connection.options.to_h.values_at(:open_timeout, :timeout)
     override = client(timeout: 20, faraday_options: { request: { timeout: 5 } })
     assert_equal [10, 5], override.connection.options.to_h.values_at(:open_timeout, :timeout), 'faraday_options wins'
 

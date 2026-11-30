@@ -6,7 +6,7 @@ require 'reso_transport'
 class FetchTokenAuthTest < Minitest::Test
   TOKEN_URL = 'https://auth.example.com/oauth2/token'.freeze
 
-  def auth_with(status, body, reason_phrase = nil)
+  def auth_with(status, body, _reason_phrase = nil)
     auth = ResoTransport::Authentication::FetchTokenAuth.new(
       endpoint: TOKEN_URL, client_id: 'id', client_secret: 'secret'
     )

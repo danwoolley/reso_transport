@@ -1,15 +1,15 @@
 module ResoTransport
   Member = Struct.new(:name, :value, :annotation) do
     def self.from_stream(args)
-      new(args["Name"], args["Value"])
+      new(args['Name'], args['Value'])
     end
   end
 
   Enum = Struct.new(:name, :type, :is_flags) do
     def self.from_stream(args)
-      new("#{args[:schema].namespace}.#{args["Name"]}", args["UnderlyingType"], args["IsFlags"].to_s.downcase == "true")
+      new("#{args[:schema].namespace}.#{args['Name']}", args['UnderlyingType'], args['IsFlags'].to_s.downcase == 'true')
     end
-    
+
     def members
       @members ||= []
     end
@@ -27,11 +27,9 @@ module ResoTransport
     end
 
     def generate_member_map
-      members.map {|mem|
-        { mem.name => mem.annotation || mem.name }  
-      }.reduce(:merge!)
+      members.map do |mem|
+        { mem.name => mem.annotation || mem.name }
+      end.reduce(:merge!)
     end
-
   end
 end
-

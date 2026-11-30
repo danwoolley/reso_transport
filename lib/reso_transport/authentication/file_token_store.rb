@@ -38,7 +38,7 @@ module ResoTransport
       end
 
       def clear
-        File.delete(path) if File.exist?(path)
+        FileUtils.rm_f(path)
       end
     end
   end

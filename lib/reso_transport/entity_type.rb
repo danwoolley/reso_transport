@@ -23,7 +23,7 @@ module ResoTransport
     end
 
     def property_map
-      @property_map ||= properties.each_with_object({}) { |p, hsh| hsh[p.name] = p; }
+      @property_map ||= properties.to_h { |p| [p.name, p] }
     end
 
     def properties
@@ -31,7 +31,7 @@ module ResoTransport
     end
 
     def navigation_property_map
-      @navigation_property_map ||= navigation_properties.each_with_object({}) { |p, hsh| hsh[p.name] = p; }
+      @navigation_property_map ||= navigation_properties.to_h { |p| [p.name, p] }
     end
 
     def navigation_properties
