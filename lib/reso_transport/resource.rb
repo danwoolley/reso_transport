@@ -48,17 +48,10 @@ module ResoTransport
     def find(key, select: nil, expand: nil)
       return find_with_filters(key, select, expand) if client.default_filters_for(self).any? && primary_key
 
-      params = {}
-      params['$select'] = Array(select).join(',') if select
-      params['$expand'] = Array(expand).join(',') if expand
-      response = get_by_key(key, params)
+      response = get_by_key(key, key_params(select, expand))
       return nil if response.status == 404
-      raise RequestError.new(request, response, self) unless response.success?
 
-      record = JSON.parse(response.body)
-      raise ResponseError.new(request, response, self) if record.key?('error')
-
-      entity_type.parse(record)
+      entity_type.parse(parse_record(response))
     rescue Faraday::ConnectionFailed
       raise NoResponse.new(request, nil, self)
     end
@@ -120,6 +113,22 @@ module ResoTransport
     end
 
     private
+
+    def key_params(select, expand)
+      params = {}
+      params['$select'] = Array(select).join(',') if select
+      params['$expand'] = Array(expand).join(',') if expand
+      params
+    end
+
+    def parse_record(response)
+      raise RequestError.new(request, response, self) unless response.success?
+
+      record = JSON.parse(response.body)
+      raise ResponseError.new(request, response, self) if record.key?('error')
+
+      record
+    end
 
     def find_with_filters(key, select, expand)
       q = query.set_query_params('$filter' => "#{primary_key} eq #{key_literal(key)}").limit(1)
