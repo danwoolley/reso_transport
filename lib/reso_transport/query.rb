@@ -118,15 +118,8 @@ module ResoTransport
       each_page { |page| page.each(&block) }
     end
 
-    # Can only be accessed after results call or if it's being set
-    def next_link
-      @next_link
-    end
-
-    # used for setting the next_link with trestle's replication strategy
-    def next_link=(link)
-      @next_link = link
-    end
+    # Set by a results call, or by hand for trestle's replication strategy
+    attr_accessor :next_link
 
     def response(params = compile_params)
       use_next_link? ? resource.get_next_link_results(next_link) : resource.get(params)
@@ -192,11 +185,7 @@ module ResoTransport
     end
 
     def compile_params
-      params = {}
-
-      options.each_pair do |k, v|
-        params["$#{k}"] = v
-      end
+      params = options.transform_keys { |k| "$#{k}" }
 
       params['$filter'] = compile_filters unless sub_queries.empty?
       params.merge!(query_parameters) unless query_parameters.empty?
