@@ -19,7 +19,7 @@ Gem::Specification.new do |spec|
   spec.license = 'MIT'
 
   # The oldest Ruby CI tests
-  spec.required_ruby_version = '>= 3.1'
+  spec.required_ruby_version = '>= 3.3'
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
@@ -36,7 +36,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'rexml', '>= 3.4.2'
 
   spec.add_development_dependency 'bundler', '~> 2'
-  # Development gems are held to versions that still run on Ruby 3.1, which CI tests
   spec.add_development_dependency 'minitest', '~> 5'
   spec.add_development_dependency 'minitest-rg'
   spec.add_development_dependency 'rake'

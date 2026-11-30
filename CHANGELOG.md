@@ -1,5 +1,10 @@
 # Reso Transport Changelog
 
+## Unreleased
+
+* Requires Ruby 3.3 or newer (was 3.1). Ruby 3.1 and 3.2 have reached end of life and no longer
+  get security fixes. CI tests Ruby 3.3, 3.4 and the newest release.
+
 ## 2.4.1
 
 * `ResoTransport::AccessDenied` from a failed token request now carries that request (before, it
